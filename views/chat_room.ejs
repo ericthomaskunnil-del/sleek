@@ -1,0 +1,36 @@
+<%- include('partials/header', { title: 'Chat with ' + target.name, user: user }) %>
+<h2>Chat with <%= target.name %></h2>
+<div class="chat-box" style="max-width:500px;margin:0 auto 24px auto;padding:16px;background:#181f2a;border-radius:12px;min-height:200px;">
+  <% messages.forEach(m => {
+    const align = m.from === user.id ? 'right' : 'left';
+    const bubbleBg = m.from === user.id ? '#ff5c93' : '#222';
+    const divStyle = 'margin-bottom:10px; text-align:' + align + ';';
+    const spanStyle = 'display:inline-block;padding:8px 14px;border-radius:16px;background:' + bubbleBg + ';color:#fff;max-width:70%;word-break:break-word;';
+  %>
+    <div style="<%= divStyle %>">
+      <span style="<%= spanStyle %>"><%= m.text %></span>
+      <span style="font-size:0.8em;color:#888;margin-left:6px;">
+        <%= new Date(m.ts).toLocaleTimeString() %>
+      </span>
+    </div>
+  <% }) %>
+</div>
+<form method="post" action="/chat/<%= target.id %>" id="chat-form" style="max-width:500px;margin:0 auto;display:flex;gap:8px;">
+  <input name="text" id="chat-input" autocomplete="off" required style="flex:1;padding:8px 12px;border-radius:8px;border:1px solid #333;background:#222;color:#fff;" placeholder="Type a message..." />
+  <button class="btn" type="submit">Send</button>
+</form>
+<script>
+document.getElementById('chat-form').onsubmit = async function(e) {
+  e.preventDefault();
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const res = await fetch(window.location.pathname, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ text })
+  });
+  if (res.ok) location.reload();
+};
+</script>
+<%- include('partials/footer') %>

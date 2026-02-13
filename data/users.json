@@ -1,0 +1,95 @@
+{
+  "users": [
+    {
+      "id": "11111111-1111-1111-1111-111111111111",
+      "email": "demo@demo",
+      "passwordHash": "$2a$10$.3pyi3/IvjhjXxq/omeA.eDB8Zs22izXcIQ762l.1qLScBU0arsK.",
+      "createdAt": "2026-02-12T00:00:00.000Z",
+      "likes": [
+        "55555555-5555-5555-5555-555555555555",
+        "22222222-2222-2222-2222-222222222222"
+      ]
+    },
+    {
+      "id": "22222222-2222-2222-2222-222222222222",
+      "name": "Alex",
+      "email": "alex@example.com",
+      "passwordHash": "",
+      "bio": "Coffee lover • Weekend hiker • Book hoarder",
+      "age": 26,
+      "gender": "female",
+      "createdAt": "2026-01-10T12:00:00.000Z",
+      "likes": [
+        "11111111-1111-1111-1111-111111111111"
+      ]
+    },
+    {
+      "id": "33333333-3333-3333-3333-333333333333",
+      "name": "Sam",
+      "email": "sam@example.com",
+      "passwordHash": "",
+      "bio": "Designer. Loves music and late-night tacos.",
+      "age": 28,
+      "gender": "male",
+      "createdAt": "2026-01-20T15:30:00.000Z",
+      "likes": [
+        "11111111-1111-1111-1111-111111111111"
+      ]
+    },
+    {
+      "id": "44444444-4444-4444-4444-444444444444",
+      "name": "Jamie",
+      "email": "jamie@example.com",
+      "passwordHash": "",
+      "bio": "Photographer — always chasing golden hour.",
+      "age": 25,
+      "gender": "female",
+      "createdAt": "2026-02-01T09:00:00.000Z",
+      "likes": []
+    },
+    {
+      "id": "0f698cdf-ce05-481b-a2a9-17c8df303632",
+      "name": "himanshu",
+      "email": "qkjdh@gmail.com",
+      "passwordHash": "$2a$10$25bH9uq83f1scdZ5DSsK2ejxasctmt6J13ONmR3TvjSScbYW1qp.m",
+      "bio": "12345",
+      "age": "23",
+      "gender": "male",
+      "createdAt": "2026-02-12T10:17:13.408Z",
+      "likes": []
+    },
+    {
+      "id": "55555555-5555-5555-5555-555555555555",
+      "name": "Priya",
+      "email": "priya@example.com",
+      "passwordHash": "",
+      "bio": "Foodie, traveler, and aspiring novelist.",
+      "age": 27,
+      "gender": "female",
+      "createdAt": "2026-02-10T11:00:00.000Z",
+      "likes": []
+    },
+    {
+      "id": "66666666-6666-6666-6666-666666666666",
+      "name": "Chris",
+      "email": "chris@example.com",
+      "passwordHash": "",
+      "bio": "Runner, gamer, and tech enthusiast.",
+      "age": 29,
+      "gender": "male",
+      "createdAt": "2026-02-11T14:00:00.000Z",
+      "likes": []
+    },
+    {
+      "id": "77777777-7777-7777-7777-777777777777",
+      "name": "Taylor",
+      "email": "taylor@example.com",
+      "passwordHash": "",
+      "bio": "Artist. Cat person. Dreamer.",
+      "age": 22,
+      "gender": "nonbinary",
+      "createdAt": "2026-02-09T09:00:00.000Z",
+      "likes": []
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+<%- include('partials/header', { title: 'Dashboard', user: user }) %>
+
+<section class="dashboard">
+  <h2>Hello, <%= user.name %></h2>
+  <p class="muted">Quick stats</p>
+  <div class="card" style="display:flex;gap:16px;align-items:center;">
+    <div>
+      <strong><%= stats.totalUsers %></strong>
+      <div class="muted">Total users</div>
+    </div>
+    <div>
+      <strong><%= stats.totalLikes %></strong>
+      <div class="muted">Your saved matches</div>
+    </div>
+  </div>
+
+  <h3 style="margin-top:20px">Saved matches</h3>
+  <% if (likedUsers.length === 0) { %>
+    <p class="muted">You haven't liked anyone yet. Explore matches to save.</p>
+  <% } else { %>
+    <div class="matches-grid">
+      <% likedUsers.forEach(u => { %>
+        <div class="match-card" data-id="<%= u.id %>">
+          <img src="https://api.dicebear.com/6.x/avataaars/svg?seed=<%= u.id %>" alt="avatar" />
+          <h3><%= u.name %></h3>
+          <p class="muted"><%= u.age ? u.age + ' • ' : '' %><%= u.gender %></p>
+          <p class="bio"><%= u.bio || 'No bio yet' %></p>
+          <button class="btn small like-btn" style="margin-top:8px;">Remove</button>
+        </div>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <h3 style="margin-top:32px">Mutual matches</h3>
+  <% const mutuals = likedUsers.filter(u => (u.likes || []).includes(user.id)); %>
+  <% if (mutuals.length === 0) { %>
+    <p class="muted">No mutual matches yet. Like someone who likes you back!</p>
+  <% } else { %>
+    <div class="matches-grid">
+      <% mutuals.forEach(u => { %>
+        <div class="match-card">
+          <img src="https://api.dicebear.com/6.x/avataaars/svg?seed=<%= u.id %>" alt="avatar" />
+          <h3><%= u.name %></h3>
+          <p class="muted"><%= u.age ? u.age + ' • ' : '' %><%= u.gender %></p>
+          <p class="bio"><%= u.bio || 'No bio yet' %></p>
+        </div>
+      <% }) %>
+    </div>
+    <p class="muted" style="margin-top:8px;">You have <strong><%= mutuals.length %></strong> mutual match<%= mutuals.length === 1 ? '' : 'es' %>!</p>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,34 @@
+<%- include('partials/header', { title: 'Matches', user: user }) %>
+  <h2>People you may like</h2>
+  <form method="get" action="/matches" class="filter-form" style="margin-bottom:20px;display:flex;gap:12px;align-items:end;flex-wrap:wrap;">
+    <label>Age
+      <input type="number" name="age" min="18" max="99" value="<%= typeof filter !== 'undefined' && filter.age ? filter.age : '' %>" style="width:60px;" />
+    </label>
+    <label>Gender
+      <select name="gender">
+        <option value="">Any</option>
+        <option value="female" <%= filter && filter.gender==='female'?'selected':''%>>Female</option>
+        <option value="male" <%= filter && filter.gender==='male'?'selected':''%>>Male</option>
+        <option value="nonbinary" <%= filter && filter.gender==='nonbinary'?'selected':''%>>Non-binary</option>
+      </select>
+    </label>
+    <label>Interest
+      <input type="text" name="interest" placeholder="e.g. hiking" value="<%= filter && filter.interest ? filter.interest : '' %>" />
+    </label>
+    <button class="btn small" type="submit">Search</button>
+  </form>
+  <div class="matches-grid">
+    <% matches.forEach(m => { %>
+  <div class="match-card" data-id="<%= m.id %>">
+        <img src="https://api.dicebear.com/6.x/avataaars/svg?seed=<%= m.id %>" alt="avatar" />
+        <h3><%= m.name %></h3>
+        <p class="muted"><%= m.age ? m.age + ' • ' : '' %><%= m.gender %></p>
+        <p class="bio"><%= m.bio || 'No bio yet' %></p>
+        <div class="actions">
+          <button class="btn small like-btn">Like</button>
+          <button class="btn small ghost">Pass</button>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<%- include('partials/footer') %>
