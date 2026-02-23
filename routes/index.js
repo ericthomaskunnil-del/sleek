@@ -11,7 +11,6 @@ router.use('/dashboard', dashboard);
 
 router.get('/', async (req, res) => {
   const user = req.session.user ? await db.getUserById(req.session.user.id) : null;
-  // sample matches for homepage
   const all = await db.getAllUsers(user ? user.id : null);
   const matches = all.slice(0, 6);
   res.render('index', { user, matches });
@@ -34,7 +33,6 @@ router.get('/matches', async (req, res) => {
   if (!req.session.user) return res.redirect('/login');
   const getBestMatches = require('../getBestMatches');
   let matches = await getBestMatches(req.session.user.id, 30);
-  // Filtering
   const { age, gender, interest } = req.query;
   let filter = {};
   if (age) {
@@ -51,6 +49,25 @@ router.get('/matches', async (req, res) => {
   }
   matches = matches.slice(0, 10);
   res.render('matches', { user: req.session.user, matches, filter });
+});
+
+// Swipe page
+router.get('/swipe', async (req, res) => {
+  if (!req.session.user) return res.redirect('/login');
+  const getBestMatches = require('../getBestMatches');
+  const user = await db.getUserById(req.session.user.id);
+  const matches = await getBestMatches(req.session.user.id, 20, true);
+  res.render('swipe', { user, matches });
+});
+
+// Who Liked Me page
+router.get('/liked-me', async (req, res) => {
+  if (!req.session.user) return res.redirect('/login');
+  const user = await db.getUserById(req.session.user.id);
+  const likers = await db.getWhoLikedMe(req.session.user.id);
+  const myLikes = (user && user.likes) || [];
+  const likersWithMutual = likers.map(u => ({ ...u, isMutual: myLikes.includes(u.id) }));
+  res.render('liked_me', { user, likers: likersWithMutual });
 });
 
 router.get('/logout', (req, res) => {

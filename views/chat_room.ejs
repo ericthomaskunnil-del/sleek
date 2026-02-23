@@ -1,36 +1,109 @@
 <%- include('partials/header', { title: 'Chat with ' + target.name, user: user }) %>
-<h2>Chat with <%= target.name %></h2>
-<div class="chat-box" style="max-width:500px;margin:0 auto 24px auto;padding:16px;background:#181f2a;border-radius:12px;min-height:200px;">
-  <% messages.forEach(m => {
-    const align = m.from === user.id ? 'right' : 'left';
-    const bubbleBg = m.from === user.id ? '#ff5c93' : '#222';
-    const divStyle = 'margin-bottom:10px; text-align:' + align + ';';
-    const spanStyle = 'display:inline-block;padding:8px 14px;border-radius:16px;background:' + bubbleBg + ';color:#fff;max-width:70%;word-break:break-word;';
-  %>
-    <div style="<%= divStyle %>">
-      <span style="<%= spanStyle %>"><%= m.text %></span>
-      <span style="font-size:0.8em;color:#888;margin-left:6px;">
-        <%= new Date(m.ts).toLocaleTimeString() %>
-      </span>
+
+  <section class="chat-section">
+    <div class="chat-header-bar">
+      <a href="/chat" class="btn small ghost">← Back</a>
+      <div class="chat-target-info">
+        <img src="https://api.dicebear.com/6.x/avataaars/svg?seed=<%= target.id %>" alt="avatar"
+          class="chat-target-avatar" />
+        <div>
+          <strong>
+            <%= target.name %>
+          </strong>
+          <span class="muted" id="typing-indicator" style="display:none;margin-left:8px;">typing...</span>
+        </div>
+      </div>
     </div>
-  <% }) %>
-</div>
-<form method="post" action="/chat/<%= target.id %>" id="chat-form" style="max-width:500px;margin:0 auto;display:flex;gap:8px;">
-  <input name="text" id="chat-input" autocomplete="off" required style="flex:1;padding:8px 12px;border-radius:8px;border:1px solid #333;background:#222;color:#fff;" placeholder="Type a message..." />
-  <button class="btn" type="submit">Send</button>
-</form>
-<script>
-document.getElementById('chat-form').onsubmit = async function(e) {
-  e.preventDefault();
-  const input = document.getElementById('chat-input');
-  const text = input.value.trim();
-  if (!text) return;
-  const res = await fetch(window.location.pathname, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text })
-  });
-  if (res.ok) location.reload();
-};
-</script>
-<%- include('partials/footer') %>
+
+    <div class="chat-messages" id="chat-messages">
+      <% messages.forEach(m=> { %>
+        <div class="chat-msg <%= m.from === user.id ? 'chat-msg-mine' : 'chat-msg-theirs' %>">
+          <div class="chat-bubble">
+            <%= m.text %>
+          </div>
+          <div class="chat-time">
+            <%= new Date(m.ts).toLocaleTimeString([], { hour: '2-digit' , minute: '2-digit' }) %>
+          </div>
+        </div>
+        <% }) %>
+    </div>
+
+    <form class="chat-input-bar" id="chat-form" autocomplete="off">
+      <input type="text" id="chat-input" placeholder="Type a message..." autofocus />
+      <button type="submit" class="btn">Send</button>
+    </form>
+  </section>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    (function () {
+      const socket = io();
+      const userId = '<%= user.id %>';
+      const targetId = '<%= target.id %>';
+      const roomId = [userId, targetId].sort().join('__');
+
+      socket.emit('join', { roomId });
+
+      const messagesEl = document.getElementById('chat-messages');
+      const form = document.getElementById('chat-form');
+      const input = document.getElementById('chat-input');
+      const typingEl = document.getElementById('typing-indicator');
+
+      function scrollToBottom() {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+      scrollToBottom();
+
+      // Receive live messages
+      socket.on('message', (msg) => {
+        const div = document.createElement('div');
+        div.className = 'chat-msg ' + (msg.from === userId ? 'chat-msg-mine' : 'chat-msg-theirs');
+        const time = new Date(msg.ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        div.innerHTML = '<div class="chat-bubble">' + escapeHtml(msg.text) + '</div><div class="chat-time">' + time + '</div>';
+        messagesEl.appendChild(div);
+        scrollToBottom();
+        // Hide typing indicator on message
+        typingEl.style.display = 'none';
+      });
+
+      // Send message
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const text = input.value.trim();
+        if (!text) return;
+        socket.emit('message', { to: targetId, text });
+        input.value = '';
+        socket.emit('stopTyping', { roomId });
+      });
+
+      // Typing indicator
+      let typingTimeout;
+      input.addEventListener('input', () => {
+        socket.emit('typing', { roomId });
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+          socket.emit('stopTyping', { roomId });
+        }, 2000);
+      });
+
+      socket.on('typing', (data) => {
+        if (data.userId !== userId) {
+          typingEl.style.display = 'inline';
+        }
+      });
+
+      socket.on('stopTyping', (data) => {
+        if (data.userId !== userId) {
+          typingEl.style.display = 'none';
+        }
+      });
+
+      function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+      }
+    })();
+  </script>
+
+  <%- include('partials/footer') %>

@@ -1,0 +1,45 @@
+<%- include('partials/header', { title: 'Who Liked Me' , user: user }) %>
+
+    <section>
+        <h2>❤️ Who Liked You</h2>
+        <p class="muted" style="margin-bottom:20px;">These people are interested in you! Like them back to start
+            chatting.</p>
+
+        <% if (likers.length===0) { %>
+            <div class="card" style="text-align:center;padding:40px;">
+                <h3>No likes yet</h3>
+                <p class="muted">Keep swiping and updating your profile to attract more people!</p>
+                <a href="/swipe" class="btn" style="margin-top:16px;">Go Swipe</a>
+            </div>
+            <% } else { %>
+                <div class="matches-grid">
+                    <% likers.forEach(u=> { %>
+                        <div class="match-card" data-id="<%= u.id %>">
+                            <img src="https://api.dicebear.com/6.x/avataaars/svg?seed=<%= u.id %>" alt="avatar" />
+                            <h3>
+                                <%= u.name %>
+                            </h3>
+                            <p class="muted">
+                                <%= u.age ? u.age + ' • ' : '' %>
+                                    <%= u.gender %>
+                            </p>
+                            <p class="bio">
+                                <%= u.bio || 'No bio yet' %>
+                            </p>
+                            <% if (u.isMutual) { %>
+                                <div class="mutual-badge">✨ Mutual Match!</div>
+                                <div class="actions" style="margin-top:8px;">
+                                    <a href="/chat/<%= u.id %>" class="btn small">Message</a>
+                                </div>
+                                <% } else { %>
+                                    <div class="actions" style="margin-top:8px;">
+                                        <button class="btn small like-btn">Like Back ❤️</button>
+                                    </div>
+                                    <% } %>
+                        </div>
+                        <% }) %>
+                </div>
+                <% } %>
+    </section>
+
+    <%- include('partials/footer') %>

@@ -1,0 +1,216 @@
+<%- include('partials/header', { title: 'Swipe' , user: user }) %>
+
+    <section class="swipe-section">
+        <h2>Find your match</h2>
+
+        <% if (matches.length===0) { %>
+            <div class="card" style="text-align:center;padding:40px;">
+                <h3>No more profiles to swipe!</h3>
+                <p class="muted">Check back later or adjust your profile to see new people.</p>
+                <a href="/matches" class="btn" style="margin-top:16px;">Browse all matches</a>
+            </div>
+            <% } else { %>
+                <div class="swipe-container" id="swipe-container">
+                    <% matches.forEach((m, idx)=> { %>
+                        <div class="swipe-card <%= idx === 0 ? 'active' : '' %>" data-id="<%= m.id %>"
+                            data-name="<%= m.name %>" style="z-index: <%= matches.length - idx %>;">
+                            <div class="swipe-card-inner">
+                                <div class="swipe-stamp swipe-stamp-like">LIKE</div>
+                                <div class="swipe-stamp swipe-stamp-pass">NOPE</div>
+                                <img src="https://api.dicebear.com/6.x/avataaars/svg?seed=<%= m.id %>" alt="avatar"
+                                    class="swipe-avatar" />
+                                <div class="swipe-info">
+                                    <h3>
+                                        <%= m.name %>
+                                            <% if (m.age) { %>, <%= m.age %>
+                                                    <% } %>
+                                    </h3>
+                                    <p class="muted">
+                                        <%= m.gender %>
+                                    </p>
+                                    <% if (m.compatibilityPct !==undefined) { %>
+                                        <div class="compat-badge">
+                                            <%= m.compatibilityPct %>% match
+                                        </div>
+                                        <% } %>
+                                            <p class="bio">
+                                                <%= m.bio || 'No bio yet' %>
+                                            </p>
+                                            <% if (Array.isArray(m.interests) && m.interests.length> 0) { %>
+                                                <div class="interest-tags">
+                                                    <% m.interests.forEach(i=> { %>
+                                                        <span class="interest-tag">
+                                                            <%= i %>
+                                                        </span>
+                                                        <% }) %>
+                                                </div>
+                                                <% } %>
+                                </div>
+                            </div>
+                        </div>
+                        <% }) %>
+                </div>
+
+                <div class="swipe-buttons">
+                    <button class="swipe-btn swipe-btn-pass" id="btn-pass" title="Pass">✕</button>
+                    <button class="swipe-btn swipe-btn-like" id="btn-like" title="Like">♥</button>
+                </div>
+                <% } %>
+    </section>
+
+    <script>
+        (function () {
+            const container = document.getElementById('swipe-container');
+            if (!container) return;
+
+            const cards = Array.from(container.querySelectorAll('.swipe-card'));
+            let currentIdx = 0;
+            let startX = 0, currentX = 0, isDragging = false;
+
+            function getCurrentCard() {
+                return cards[currentIdx] || null;
+            }
+
+            function animateOut(card, direction) {
+                return new Promise(resolve => {
+                    const translateX = direction === 'right' ? 600 : -600;
+                    card.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+                    card.style.transform = `translateX(${translateX}px) rotate(${direction === 'right' ? 20 : -20}deg)`;
+                    card.style.opacity = '0';
+                    setTimeout(() => {
+                        card.classList.remove('active');
+                        card.style.display = 'none';
+                        resolve();
+                    }, 400);
+                });
+            }
+
+            async function swipe(direction) {
+                const card = getCurrentCard();
+                if (!card) return;
+
+                const targetId = card.dataset.id;
+                const stamp = card.querySelector(direction === 'right' ? '.swipe-stamp-like' : '.swipe-stamp-pass');
+                if (stamp) {
+                    stamp.style.opacity = '1';
+                }
+
+                if (direction === 'right') {
+                    // Like
+                    try {
+                        const res = await fetch('/api/like', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'same-origin',
+                            body: JSON.stringify({ targetId })
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            if (data.mutualMatch && data.matchedUser) {
+                                showMatchPopup(data.matchedUser);
+                            }
+                        }
+                    } catch (err) {
+                        console.error('Like error:', err);
+                    }
+                }
+
+                await animateOut(card, direction);
+                currentIdx++;
+
+                const next = getCurrentCard();
+                if (next) {
+                    next.classList.add('active');
+                } else {
+                    container.innerHTML = '<div class="card" style="text-align:center;padding:40px;"><h3>No more profiles!</h3><p class="muted">Check back later.</p><a href="/matches" class="btn" style="margin-top:16px;">Browse matches</a></div>';
+                    const btns = document.querySelector('.swipe-buttons');
+                    if (btns) btns.style.display = 'none';
+                }
+            }
+
+            function showMatchPopup(matchedUser) {
+                const popup = document.getElementById('match-popup');
+                const text = document.getElementById('match-popup-text');
+                const chatLink = document.getElementById('match-popup-chat');
+                if (popup && text) {
+                    text.textContent = 'You and ' + matchedUser.name + ' like each other!';
+                    chatLink.href = '/chat/' + matchedUser.id;
+                    popup.style.display = 'flex';
+                }
+            }
+
+            // Mouse/touch drag
+            function onStart(e) {
+                const card = getCurrentCard();
+                if (!card) return;
+                isDragging = true;
+                startX = e.type === 'touchstart' ? e.touches[0].clientX : e.clientX;
+                card.style.transition = 'none';
+            }
+
+            function onMove(e) {
+                if (!isDragging) return;
+                const card = getCurrentCard();
+                if (!card) return;
+                currentX = (e.type === 'touchmove' ? e.touches[0].clientX : e.clientX) - startX;
+                const rotation = currentX * 0.08;
+                card.style.transform = `translateX(${currentX}px) rotate(${rotation}deg)`;
+
+                const likeStamp = card.querySelector('.swipe-stamp-like');
+                const passStamp = card.querySelector('.swipe-stamp-pass');
+                if (currentX > 50 && likeStamp) {
+                    likeStamp.style.opacity = Math.min((currentX - 50) / 80, 1);
+                    if (passStamp) passStamp.style.opacity = '0';
+                } else if (currentX < -50 && passStamp) {
+                    passStamp.style.opacity = Math.min((-currentX - 50) / 80, 1);
+                    if (likeStamp) likeStamp.style.opacity = '0';
+                } else {
+                    if (likeStamp) likeStamp.style.opacity = '0';
+                    if (passStamp) passStamp.style.opacity = '0';
+                }
+            }
+
+            function onEnd() {
+                if (!isDragging) return;
+                isDragging = false;
+                const card = getCurrentCard();
+                if (!card) return;
+
+                if (currentX > 100) {
+                    swipe('right');
+                } else if (currentX < -100) {
+                    swipe('left');
+                } else {
+                    card.style.transition = 'transform 0.3s ease';
+                    card.style.transform = '';
+                    const likeStamp = card.querySelector('.swipe-stamp-like');
+                    const passStamp = card.querySelector('.swipe-stamp-pass');
+                    if (likeStamp) likeStamp.style.opacity = '0';
+                    if (passStamp) passStamp.style.opacity = '0';
+                }
+                currentX = 0;
+            }
+
+            container.addEventListener('mousedown', onStart);
+            container.addEventListener('mousemove', onMove);
+            container.addEventListener('mouseup', onEnd);
+            container.addEventListener('mouseleave', onEnd);
+            container.addEventListener('touchstart', onStart, { passive: true });
+            container.addEventListener('touchmove', onMove, { passive: true });
+            container.addEventListener('touchend', onEnd);
+
+            // Button controls
+            const btnLike = document.getElementById('btn-like');
+            const btnPass = document.getElementById('btn-pass');
+            if (btnLike) btnLike.addEventListener('click', () => swipe('right'));
+            if (btnPass) btnPass.addEventListener('click', () => swipe('left'));
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight') swipe('right');
+                if (e.key === 'ArrowLeft') swipe('left');
+            });
+        })();
+    </script>
+
+    <%- include('partials/footer') %>

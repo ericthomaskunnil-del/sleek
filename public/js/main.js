@@ -1,23 +1,35 @@
 console.log('📱 Sleek Dating App loaded');
 
-// Initialize Plasma effect on all pages
+// Initialize LiquidEther effect on all pages
 document.addEventListener('DOMContentLoaded', () => {
-  const plasmaContainer = document.getElementById('plasma');
-  if (plasmaContainer && !plasmaContainer.dataset.initialized) {
-    plasmaContainer.dataset.initialized = '1';
-    console.log('✨ Initializing Plasma effect...');
-    new Plasma('#plasma', {
-      color: '#ff5c93',
-      speed: 0.6,
-      direction: 'forward',
-      scale: 1.1,
-      opacity: 0.8,
-      mouseInteractive: true
-    });
+  const bgContainer = document.getElementById('liquid-ether-bg');
+  if (bgContainer && !bgContainer.dataset.initialized) {
+    bgContainer.dataset.initialized = '1';
+    console.log('✨ Initializing LiquidEther effect...');
+    if (window.initLiquidEther) {
+      window.initLiquidEther(bgContainer, {
+        colors: ['#5227FF', '#FF9FFC', '#B19EEF', '#ff5e29', '#ffa89e', '#f0aea3'],
+        mouseForce: 20,
+        cursorSize: 100,
+        isViscous: true,
+        viscous: 30,
+        iterationsViscous: 32,
+        iterationsPoisson: 32,
+        resolution: 0.5,
+        dt: 0.014,
+        isBounce: false,
+        autoDemo: true,
+        autoSpeed: 0.5,
+        autoIntensity: 2.2,
+        takeoverDuration: 0.25,
+        autoResumeDelay: 3000,
+        autoRampDuration: 0.6
+      });
+    }
   }
 });
 
-// Use event delegation for like buttons (works even if buttons exist at page load)
+// Use event delegation for like buttons
 document.addEventListener('click', async (e) => {
   const likeBtn = e.target.closest('.like-btn');
   if (!likeBtn) return;
@@ -39,11 +51,25 @@ document.addEventListener('click', async (e) => {
       throw new Error('Request failed with status ' + res.status);
     }
     const data = await res.json();
+
+    // Check for mutual match and show popup
+    if (data.mutualMatch && data.matchedUser) {
+      showMatchPopup(data.matchedUser);
+    }
+
     // If on dashboard, remove card on unlike
     if (window.location.pathname === '/dashboard' && !data.liked) {
       card.remove();
       return;
     }
+    // If on liked-me page and liked back, change to mutual
+    if (window.location.pathname === '/liked-me' && data.liked) {
+      likeBtn.textContent = '✨ Matched!';
+      likeBtn.classList.add('active');
+      likeBtn.disabled = true;
+      return;
+    }
+
     likeBtn.textContent = data.liked ? '❤️ Liked' : 'Like';
     likeBtn.classList.toggle('active', data.liked);
     if (likeBtn.animate) {
@@ -88,7 +114,7 @@ document.addEventListener('click', (e) => {
   }
 });
 
-// simple success message on profile save (query param detection)
+// simple success message on profile save
 document.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
   if (params.get('saved') === '1') {
@@ -97,7 +123,88 @@ document.addEventListener('DOMContentLoaded', () => {
     msg.textContent = 'Profile saved successfully!';
     const profileEdit = document.querySelector('.profile-edit');
     if (profileEdit) profileEdit.insertBefore(msg, profileEdit.firstChild);
-    // remove success param from URL
     window.history.replaceState({}, document.title, '/profile');
   }
+});
+
+// ===================== NOTIFICATIONS =====================
+function showMatchPopup(matchedUser) {
+  const popup = document.getElementById('match-popup');
+  const text = document.getElementById('match-popup-text');
+  const chatLink = document.getElementById('match-popup-chat');
+  if (popup && text) {
+    text.textContent = 'You and ' + matchedUser.name + ' like each other!';
+    if (chatLink) chatLink.href = '/chat/' + matchedUser.id;
+    popup.style.display = 'flex';
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const bell = document.getElementById('notif-bell');
+  const dropdown = document.getElementById('notif-dropdown');
+  const badge = document.getElementById('notif-badge');
+  const list = document.getElementById('notif-list');
+
+  if (!bell) return; // Not logged in
+
+  // Toggle dropdown
+  bell.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpen = dropdown.style.display !== 'none';
+    dropdown.style.display = isOpen ? 'none' : 'block';
+    if (!isOpen) fetchNotifications();
+  });
+
+  document.addEventListener('click', () => {
+    if (dropdown) dropdown.style.display = 'none';
+  });
+  if (dropdown) {
+    dropdown.addEventListener('click', (e) => e.stopPropagation());
+  }
+
+  async function fetchNotifications() {
+    try {
+      const res = await fetch('/api/notifications', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      // Update badge
+      if (badge) {
+        if (data.count > 0) {
+          badge.textContent = data.count;
+          badge.style.display = 'flex';
+        } else {
+          badge.style.display = 'none';
+        }
+      }
+
+      // Update list
+      if (list && data.notifications) {
+        if (data.notifications.length === 0) {
+          list.innerHTML = '<p class="muted" style="padding:10px;">No notifications yet</p>';
+        } else {
+          list.innerHTML = data.notifications.map(n => {
+            const avatarUrl = 'https://api.dicebear.com/6.x/avataaars/svg?seed=' + n.id;
+            const mutualLabel = n.mutual ? '<span class="notif-mutual">✨ Mutual Match!</span>' : '❤️ liked you';
+            return '<a href="/liked-me" class="notif-item">' +
+              '<img src="' + avatarUrl + '" alt="avatar" />' +
+              '<div><strong>' + escapeHtml(n.name || 'Someone') + '</strong><br>' + mutualLabel + '</div>' +
+              '</a>';
+          }).join('');
+        }
+      }
+    } catch (err) {
+      console.error('Notification fetch error:', err);
+    }
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+  }
+
+  // Poll notifications every 30 seconds
+  fetchNotifications();
+  setInterval(fetchNotifications, 30000);
 });

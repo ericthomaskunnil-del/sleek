@@ -94,9 +94,20 @@ async function getLikedUsers(userId) {
   return data.users.filter(u => user.likes.includes(u.id));
 }
 
+async function getWhoLikedMe(userId) {
+  const data = await readData();
+  return data.users.filter(u => u.id !== userId && Array.isArray(u.likes) && u.likes.includes(userId));
+}
+
+async function checkMutualMatch(userId, targetId) {
+  const data = await readData();
+  const user = data.users.find(u => u.id === userId);
+  const target = data.users.find(u => u.id === targetId);
+  if (!user || !target) return false;
+  return (user.likes || []).includes(targetId) && (target.likes || []).includes(userId);
+}
+
 module.exports = {
-
-
   readData,
   writeData,
   addUser,
@@ -105,6 +116,8 @@ module.exports = {
   updateUser,
   getAllUsers,
   toggleLike,
-  getLikedUsers
+  getLikedUsers,
+  getWhoLikedMe,
+  checkMutualMatch
 };
 

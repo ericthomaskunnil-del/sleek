@@ -1,16 +1,32 @@
-<%- include('partials/header', { title: 'Chat', user: user }) %>
-<h2>People You Liked</h2>
-<% if (likedUsers.length === 0) { %>
-  <p class="muted">You haven't liked anyone yet. Like someone to start a chat!</p>
-<% } else { %>
-  <ul class="matches-list">
-    <% likedUsers.forEach(u => { %>
-      <li style="margin-bottom:16px;">
-        <a href="/chat/<%= u.id %>" class="btn small" style="margin-right:10px;">Chat</a>
-        <img src="<%= u.photo ? ('/uploads/' + u.photo) : ('https://api.dicebear.com/6.x/avataaars/svg?seed=' + u.id) %>" alt="avatar" style="width:40px;height:40px;border-radius:50%;vertical-align:middle;" />
-        <span style="margin-left:8px;"><%= u.name %></span>
-      </li>
-    <% }) %>
-  </ul>
-<% } %>
-<%- include('partials/footer') %>
+<%- include('partials/header', { title: 'Messages' , user: user }) %>
+
+  <section>
+    <h2>💬 Messages</h2>
+    <p class="muted" style="margin-bottom:16px;">Chat with people you've liked.</p>
+
+    <% if (likedUsers.length===0) { %>
+      <div class="card" style="text-align:center;padding:40px;">
+        <h3>No conversations yet</h3>
+        <p class="muted">Like someone to start chatting!</p>
+        <a href="/swipe" class="btn" style="margin-top:16px;">Start Swiping</a>
+      </div>
+      <% } else { %>
+        <div class="chat-list">
+          <% likedUsers.forEach(u=> { %>
+            <a href="/chat/<%= u.id %>" class="chat-list-item">
+              <img src="https://api.dicebear.com/6.x/avataaars/svg?seed=<%= u.id %>" alt="avatar" />
+              <div>
+                <strong>
+                  <%= u.name %>
+                </strong>
+                <p class="muted" style="margin:2px 0 0;font-size:0.85rem;">
+                  <%= u.bio ? u.bio.substring(0, 50) + (u.bio.length> 50 ? '...' : '') : 'Start a conversation!' %>
+                </p>
+              </div>
+            </a>
+            <% }) %>
+        </div>
+        <% } %>
+  </section>
+
+  <%- include('partials/footer') %>

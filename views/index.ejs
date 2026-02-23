@@ -1,50 +1,62 @@
-<%- include('partials/header', { title: 'Home', user: user }) %>
-  <section class="plasma-hero">
-    <div class="plasma-overlay">
+<%- include('partials/header', { title: 'Home' , user: user }) %>
+  <section class="hero">
+    <div class="hero-copy">
       <h1>Discover new connections</h1>
       <p class="lead">A modern, lightweight dating experience built for mobile and desktop.</p>
       <div style="margin-top: 30px;">
         <% if (!user) { %>
           <a class="btn" href="/signup">Get started</a>
-        <% } else { %>
-          <a class="btn" href="/matches">See matches</a>
-        <% } %>
+          <% } else { %>
+            <a class="btn" href="/swipe">Start swiping</a>
+            <a class="btn ghost" href="/matches" style="margin-left:10px;">Browse matches</a>
+            <% } %>
       </div>
     </div>
     <div style="display:flex;justify-content:center;align-items:center;margin-top:20px;">
-      <img src="https://img.freepik.com/free-vector/dating-app-concept-with-man-woman-match_23-2148531130.jpg?semt=ais_user_personalization&w=740&q=80" alt="Dating app illustration" style="max-width:340px;width:100%;border-radius:18px;box-shadow:0 4px 32px rgba(0,0,0,0.12);background:#fff;" loading="lazy" />
+      <img
+        src="https://img.freepik.com/free-vector/dating-app-concept-with-man-woman-match_23-2148531130.jpg?semt=ais_user_personalization&w=740&q=80"
+        alt="Dating app illustration"
+        style="max-width:340px;width:100%;border-radius:18px;box-shadow:0 4px 32px rgba(0,0,0,0.12);background:#fff;"
+        loading="lazy" />
     </div>
   </section>
 
   <section class="features">
     <div class="card">
-      <h3>Sleek design</h3>
-      <p>Clean, minimal, and focused on what's important.</p>
+      <h3>🔥 Swipe to match</h3>
+      <p>Tinder-style card swiping — like or pass in a snap.</p>
     </div>
     <div class="card">
-      <h3>Built for privacy</h3>
-      <p>Local storage demo; swap in a real DB and secure session store for production.</p>
+      <h3>💬 Real-time chat</h3>
+      <p>Instant messaging with your matches, powered by Socket.io.</p>
     </div>
     <div class="card">
-      <h3>Fast and simple</h3>
-      <p>Lightweight stack: Node.js, Express and EJS.</p>
+      <h3>🔔 Match alerts</h3>
+      <p>Get notified when someone likes you or when it's a mutual match.</p>
     </div>
   </section>
   <section class="discover" style="margin-top:24px">
     <h3>Discover</h3>
     <div id="carousel" class="matches-grid">
-      <% matches.forEach(m => { %>
+      <% matches.forEach(m=> { %>
         <div class="match-card" data-id="<%= m.id %>">
           <img src="https://api.dicebear.com/6.x/avataaars/svg?seed=<%= m.id %>" alt="avatar" />
-          <h3><%= m.name %></h3>
-          <p class="muted"><%= m.age ? m.age + ' • ' : '' %><%= m.gender %></p>
-          <p class="bio"><%= m.bio || 'No bio yet' %></p>
+          <h3>
+            <%= m.name %>
+          </h3>
+          <p class="muted">
+            <%= m.age ? m.age + ' • ' : '' %>
+              <%= m.gender %>
+          </p>
+          <p class="bio">
+            <%= m.bio || 'No bio yet' %>
+          </p>
           <div class="actions">
             <button class="btn small like-btn">Like</button>
             <button class="btn small ghost">Pass</button>
           </div>
         </div>
-      <% }) %>
+        <% }) %>
     </div>
   </section>
 
